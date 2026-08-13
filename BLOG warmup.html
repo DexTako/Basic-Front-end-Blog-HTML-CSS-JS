@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dex — Personal Blog</title>
+<link rel="stylesheet" href="style.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,700;1,300;1,400&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+
+</head>
+<body>
+
+<div id="cur"></div>
+<div id="curR">
+  <svg viewBox="0 0 100 110" xmlns="http://www.w3.org/2000/svg" fill="none">
+    <ellipse cx="50" cy="14" rx="18" ry="5" stroke="#e8c547" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+    <path d="M22 44 C18 32, 26 22, 34 28" stroke="#a78bfa" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M78 44 C82 32, 74 22, 66 28" stroke="#a78bfa" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M22 44 C20 30, 30 20, 50 20 C70 20, 80 30, 78 44 C78 65, 74 82, 68 92 C62 100, 56 103, 50 103 C44 103, 38 100, 32 92 C26 82, 22 65, 22 44 Z" stroke="#a78bfa" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+</div>
+
+<!-- photos-->
+<div class="lb" id="lb" onclick="if(event.target===this)closeLb()">
+  <button class="lb-close" onclick="closeLb()">✕ Close</button>
+  <div class="lb-wrap">
+    <button class="lb-nav lb-prev" onclick="lbNav(-1)">‹</button>
+    <button class="lb-nav lb-next" onclick="lbNav(1)">›</button>
+    <div class="lb-ph" id="lbPh">Photo</div>
+    <img class="lb-img" id="lbImg" src="" alt="" style="display:none">
+    <div class="lb-info">
+      <div class="lb-num" id="lbNum"></div>
+      <div class="lb-title" id="lbTitle"></div>
+      <div class="lb-desc" id="lbDesc"></div>
+    </div>
+  </div>
+</div>
+
+<!-- videos ko -->
+<div class="vm" id="vm" onclick="if(event.target===this)closeVm()">
+  <div class="vm-wrap">
+    <button class="vm-close" onclick="closeVm()">✕ Close</button>
+    <video class="vm-video" id="vmVideo" controls></video>
+    <div class="vm-info">
+      <div class="vm-title" id="vmTitle"></div>
+      <div class="vm-artist" id="vmArtist"></div>
+    </div>
+  </div>
+</div>
+
+<!--Osu Mania game-->
+<div id="maniaModal">
+  
+  <button class="mania-close-btn" onclick="closeMania()">✕ Close</button>
+
+  <div class="mania-song-info">
+    <div class="mania-song-eyebrow">osu!mania 4K · Hard</div>
+    <div class="mania-song-title" id="maniaSongTitle">-ERROR-</div>
+    <div class="mania-song-artist" id="maniaSongArtist">Tokoyami Towa</div>
+  </div>
+
+  <div class="mania-hud">
+    <div class="mania-stat"><div class="mania-stat-label">Score</div><div class="mania-stat-val" id="maniaScore">000000</div></div>
+    <div class="mania-stat"><div class="mania-stat-label">Combo</div><div class="mania-stat-val" id="maniaCombo">0x</div></div>
+    <div class="mania-stat"><div class="mania-stat-label">Accuracy</div><div class="mania-stat-val" id="maniaAcc">100%</div></div>
+  </div>
+
+  <canvas id="maniaCanvas"></canvas>
+
+  <div class="mania-keys">
+    <div class="mania-key" id="mk0">D</div>
+    <div class="mania-key" id="mk1">F</div>
+    <div class="mania-key-sep">·</div>
+    <div class="mania-key" id="mk2">J</div>
+    <div class="mania-key" id="mk3">K</div>
+  </div>
+  <div style="font-size:.48rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ghost);margin-top:.25rem;" id="maniaKeyHint">Keys: D F · J K</div>
+
+  <!-- Offset tuner -->
+  <div id="maniaOffsetBar" style="display:none;align-items:center;gap:.6rem;margin-top:.5rem;">
+    <button onclick="adjustOffset(-0.01)" style="font-family:'Anton',sans-serif;font-size:.75rem;width:30px;height:30px;background:var(--ghost);border:1px solid var(--rim);color:var(--cream);cursor:pointer;transition:background .15s;" onmouseenter="this.style.background='var(--violet)'" onmouseleave="this.style.background='var(--ghost)'">−</button>
+    <div style="text-align:center;min-width:90px;">
+      <div style="font-size:.45rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);">Offset</div>
+      <div id="maniaOffsetVal" style="font-family:'Anton',sans-serif;font-size:.9rem;color:var(--gold);letter-spacing:.06em;">0ms</div>
+    </div>
+    <button onclick="adjustOffset(+0.01)" style="font-family:'Anton',sans-serif;font-size:.75rem;width:30px;height:30px;background:var(--ghost);border:1px solid var(--rim);color:var(--cream);cursor:pointer;transition:background .15s;" onmouseenter="this.style.background='var(--violet)'" onmouseleave="this.style.background='var(--ghost)'">+</button>
+    <div style="font-size:.48rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ghost);margin-left:.3rem;">[ / ]</div>
+  </div>
+
+  <!--Start Osu Mania-->
+  <div class="mania-overlay" id="maniaStart">
+    <div class="mania-overlay-eye">Ready?</div>
+    <div class="mania-overlay-title"></div>
+    <div class="mania-overlay-artist"></div>
+    <button class="mania-btn-primary" onclick="startMania()">▶ Start</button>
+    <button class="mania-btn-secondary" onclick="closeMania()">✕ Cancel</button>
+    <div style="margin-top:1.2rem;font-size:.6rem;letter-spacing:.18em;text-transform:uppercase;color:var(--ghost);" id="maniaStartKeyHint">Keys: D &nbsp;F &nbsp;J &nbsp;K</div>
+  </div>
+
+  <!--Results of rhythm game osu mania-->
+  <div class="mania-overlay" id="maniaResult" style="display:none;">
+    <div class="mania-overlay-eye">Result</div>
+    <div class="mania-grade" id="maniaGrade"></div>
+    <div class="mania-result-score" id="maniaRScore"></div>
+    <div class="mania-result-sub" id="maniaRAcc"></div>
+    <div class="mania-result-sub" id="maniaRCombo"></div>
+    <div class="mania-result-sub" id="maniaRJudge"></div>
+    <div class="mania-result-btns">
+      <button class="mania-btn-primary" onclick="startMania()">↺ Retry</button>
+      <button class="mania-btn-secondary" onclick="closeMania()">✕ Exit</button>
+    </div>
+  </div>
+</div>
+
+<!--yung scrolling text-->
+<div class="ticker">
+  <div class="ticker-track">
+    <span>Dex's Blog</span><span>✦</span><span>Code &amp; Create</span><span>✦</span>
+    <span>Vtuber Fan</span><span>✦</span><span>Gamer</span><span>✦</span>
+    <span>Rhythm Games Enjoyer</span><span>✦</span><span>Family Man</span><span>✦</span>
+    <span>Dex's Blog</span><span>✦</span><span>Code &amp; Create</span><span>✦</span>
+    <span>Vtuber Fan</span><span>✦</span><span>Gamer</span><span>✦</span>
+    <span>Rhythm Games Enjoyer</span><span>✦</span><span>Family Man</span><span>✦</span>
+  </div>
+</div>
+
+<!--Navigation-->
+<header>
+  <nav>
+    <div class="nav-brand">My Blog<em></em></div>
+    <div class="nav-links">
+      <a href="#home">Home</a>
+      <a href="#hobbies">Hobbies</a>
+      <a href="#photos">Photos</a>
+      <a href="#music">Music</a>
+      <a href="#contact">Contact</a>
+    </div>
+  </nav>
+</header>
+
+<!--Home q-->
+<section id="home">
+  <div class="orb orb-a"></div>
+  <div class="orb orb-b"></div>
+  <div class="hero-inner">
+    <div class="hero-kicker reveal">
+      <span class="hero-kicker-dot"></span>
+      Personal Blog · Philippines · 2026
+    </div>
+    <h1 class="hero-headline reveal" style="transition-delay:.1s">
+      <span class="line-ghost">DEX</span><br>
+      RODUEL<br>
+      <span class="line-gold">DE GUZMAN</span>
+    </h1>
+    <p class="hero-sub reveal" style="transition-delay:.2s">
+      A digital corner that tells a bit about myself<br>enjoy some music, games and look at my stuff.
+    </p>
+    <div class="hero-actions reveal" style="transition-delay:.3s">
+      <a href="#hobbies" class="btn btn-fill">Explore My World</a>
+      <a href="#music" class="btn btn-ghost">🎵 Play Music</a>
+    </div>
+  </div>
+  <div class="scroll-cue">Scroll</div>
+</section>
+
+<div class="stripe"></div>
+
+<!--Hobbies ko-->
+<section id="hobbies">
+  <div class="eyebrow reveal">What I Do</div>
+  <div class="display-title reveal" style="transition-delay:.08s">My <mark>Hobbies</mark></div>
+
+  <div class="hobby-grid reveal" id="hobbyGrid" style="transition-delay:.16s">
+
+    <div class="hobby-card" id="hc-coding" onclick="toggleHobby('coding')">
+      <div class="hc-sliver"><div class="hc-sliver-icon">💻</div><div class="hc-sliver-label">Coding</div></div>
+      <div class="hc-main">
+        <div class="hc-num">01</div>
+        <div class="hc-icon">💻</div>
+        <div class="hc-title">Coding</div>
+        <p class="hc-body">Building software and exploring the limits of what I can create with programming languages I currently know (Java & C++, also HTML, CSS, Javascript). There's something magical about turning logic into something unique, from tools, systems that actually work. Every bug fixed is a small win. Every project finished is proof I can build something.</p>
+        <div class="hc-tags">
+          <span class="tag">Java</span><span class="tag">C++</span>
+          <span class="tag">HTML / CSS</span><span class="tag">JavaScript</span>
+          <span class="tag">Problem Solving</span>
+        </div>
+        <div class="hc-media">
+          <div class="hc-media-label">Projects &amp; Proof</div>
+          <div class="media-grid">
+            <div class="media-cell is-video" onclick="openMediaVid(event,'','Food Ordering Kiosk -Eatwheel- Project in C++','')"><video src="Hobbies/Coding/EatWheel_Presentation.mp4" muted playsinline preload="metadata"></video><div class="media-placeholder">Snippet of my Coding Sessions #1</div></div>
+            <div class="media-cell is-video" onclick="openMediaVid(event,'','Rhythm Game in Project Website','')"><video src="Hobbies/Coding/WebsiteGameDemo.mp4" muted playsinline preload="metadata"></video><div class="media-placeholder">Snippet of my Coding Sessions #1</div></div>
+            <div class="media-cell is-video" onclick="openMediaVid(event,'','DSA Project in College','')"><video src="Hobbies/Coding/Code1.mp4" muted playsinline preload="metadata"></video><div class="media-placeholder">Snippet of my Coding Sessions #1</div></div>
+            <div class="media-cell is-video" onclick="openMediaVid(event,'','Game Project in OOP 1','')"><video src="Hobbies/Coding/JavaDemo.mp4" muted playsinline preload="metadata"></video><div class="media-placeholder">Snippet of my Coding Sessions #1</div></div>
+
+            <div class="media-cell is-video" onclick="openMediaVid(event,'','DSA Activity C++','')"><video src="Hobbies/Coding/Code2.mp4" muted playsinline preload="metadata"></video><div class="media-placeholder">Snippet of my Coding Sessions #1</div></div>
+            <div class="media-cell" onclick="openMediaImg(event,'Hobbies/Coding/certificate.png','','Java Certification','Coding')"><img src="Hobbies/Coding/certificate.png" alt="Java Certification" onerror="this.style.display='none'"><div class="media-placeholder">SJava certification from Helsinki</div></div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hobby-card" id="hc-music" onclick="toggleHobby('music-hobby')">
+      <div class="hc-sliver"><div class="hc-sliver-icon">🏐</div><div class="hc-sliver-label">Sports</div></div>
+      <div class="hc-main">
+        <div class="hc-num">02</div>
+        <div class="hc-icon">🏐</div>
+        <div class="hc-title">Sports</div>
+        <p class="hc-body">I enjoy sports a lot, though I am not very confident in my capabilities as an athlete in general.  I enjoy testing the limits of my body and soaring to new heights with enough effort.  Used to play volleyball for my school, and learnt how to swim last summer.</p>
+        <div class="hc-tags">
+          <span class="tag">Volleyball</span><span class="tag">Workout</span>
+          <span class="tag">Swimming</span><span class="tag">Teamwork</span>
+        </div>
+        <div class="hc-media">
+          <div class="hc-media-label">Playlists &amp; Moments</div>
+          <div class="media-grid">
+            <div class="media-cell" onclick="openMediaImg(event,'Hobbies/Sports/VolleySolo.jpg','','VolleySolo','Tokoyami Towa')"><img src="Hobbies/Sports/VolleySolo.jpg" alt="Volleyball Solo Picture" onerror="this.style.display='none'"><div class="media-placeholder">Solo Volleyball Jersey Picture</div></div>
+            <div class="media-cell" onclick="openMediaImg(event,'Hobbies/Sports/VolleyTeam.jpg','','VolleyTeam','Tokoyami Towa')"><img src="Hobbies/Sports/VolleyTeam.jpg" alt="Volleyball Team STA Men's" onerror="this.style.display='none'"><div class="media-placeholder">STA Volleyball Team 2024</div></div>
+            <div class="media-cell is-video" onclick="openMediaVid(event,'Hobbies/Sports/Swimming1.mp4','Swimming Course','Training')"> <video src="Hobbies/Sports/Swimming1.mp4" muted playsinline preload="metadata"></video><div class="media-placeholder">Swimming Lessons</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hobby-card" id="hc-gaming" onclick="toggleHobby('gaming')">
+      <div class="hc-sliver"><div class="hc-sliver-icon">🎮</div><div class="hc-sliver-label">Gaming</div></div>
+      <div class="hc-main">
+        <div class="hc-num">03</div>
+        <div class="hc-icon">🎮</div>
+        <div class="hc-title">Gaming</div>
+        <p class="hc-body">Gaming is where I relax, compete, and think. The games I mostly enjoy are stuff that reward patience, creativity, and sharp decision-making. I'm drawn to strategy games where planning several moves ahead separates the good from the great. Every game is a world with its own rules, and cracking them is half the fun.I am also an enjoyer of rhythm games, you can try some of my listed <a href="#music" class="mania-inline-link"
+  onclick="setTimeout(()=>{const btn=document.getElementById('maniaBtn');if(btn){btn.scrollIntoView({behavior:'smooth',block:'nearest'});btn.classList.add('mania-pulse-once');setTimeout(()=>btn.classList.remove('mania-pulse-once'),1400);}},600)">osu!mania ✦</a> levels in the music section :3</p>
+        <div class="hc-tags">
+          <span class="tag">Strategy</span><span class="tag">Creativity</span>
+          <span class="tag">Quick Thinking</span><span class="tag">Competitive</span>
+        </div>
+        <div class="hc-media">
+          <div class="hc-media-label">Screenshots &amp; Clips</div>
+          <div class="media-grid">
+            <!--THIS IS THE WAY para makapag-add ng mga vids and pics just copy paste Note to self-->
+            <div class="media-cell" onclick="openMediaImg(event,'','Minecraft.jpg','Minecraft with by Little Brother','Minecraft Survival')"><img src="Hobbies/Gaming/Minecraft.jpg" alt="My Screenshot"><div class="media-placeholder">Minecraft with my Brother</div></div>
+            <div class="media-cell is-video" onclick="openMediaVid(event,'Hobbies/Gaming/Osu.mp4','One my Osu Playthroughs (Playing Bungee Jumper)','Rhythm Game')">  <video src="Hobbies/Gaming/Osu.mp4" muted playsinline preload="metadata"></video><div class="media-placeholder">Osu.mp4</div></div>
+            <div class="media-cell" onclick="openMediaImg(event,'','ChessElo.jpg','Minecraft with by Little Brother','Minecraft Survival')"><img src="Hobbies/Gaming/ChessElo.jpg" alt="My Screenshot"><div class="media-placeholder">Me beating a 2000 ELO in a tournament (5+0 Blitz tourney)</div></div>
+            <div class="media-cell" onclick="openMediaImg(event,'','Chess.jpg','Minecraft with by Little Brother','Minecraft Survival')"><img src="Hobbies/Gaming/Chess.jpg" alt="My Screenshot"><div class="media-placeholder">One of my best chess games (2250 rating)</div></div>
+            
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+  <div class="hobby-hint" id="hobbyHint">Click a hobby to expand</div>
+</section>
+
+<div class="stripe"></div>
+
+<!--Featured Photos OwU-->
+<section id="photos">
+  <div class="eyebrow reveal">Captured Moments</div>
+  <div class="display-title reveal" style="transition-delay:.08s">Featured <mark>Photos</mark></div>
+  <div class="photo-mosaic reveal" style="transition-delay:.16s">
+
+  <div class="ph-item" onclick="openLb(0)">
+    <img src="Moment Pictures/Baby1.jpg" alt="Moment 01" onerror="this.style.display='none'">
+    <div class="ph-ph">photo 1</div>
+    <div class="ph-index">01</div>
+    <div class="ph-zoom">⤢</div>
+    <div class="ph-caption">
+      <div class="ph-cap-label">Moment 01</div>
+      <div class="ph-cap-text">A picture of Baby Dex Roduel</div>
+    </div>
+  </div>
+
+  <div class="ph-item" onclick="openLb(1)">
+    <img src="Moment Pictures/BrotherBirthday.jpg" alt="Moment 02" onerror="this.style.display='none'">
+    <div class="ph-ph">photo 2</div>
+    <div class="ph-index">02</div>
+    <div class="ph-zoom">⤢</div>
+    <div class="ph-caption">
+      <div class="ph-cap-label">Moment 02</div>
+      <div class="ph-cap-text">The first birthday of my little brother</div>
+    </div>
+  </div>
+
+  <div class="ph-item" onclick="openLb(2)">
+    <img src="Moment Pictures/Moment3.jpg" alt="Moment 03" onerror="this.style.display='none'">
+    <div class="ph-ph">photo 3</div>
+    <div class="ph-index">03</div>
+    <div class="ph-zoom">⤢</div>
+    <div class="ph-caption">
+      <div class="ph-cap-label">Moment 03</div>
+      <div class="ph-cap-text">My graduation pictorial for elementary</div>
+    </div>
+  </div>
+
+  <div class="ph-item" onclick="openLb(3)">
+    <img src="Moment Pictures/Moment4.jpg" alt="Moment 04" onerror="this.style.display='none'">
+    <div class="ph-ph">photo 4</div>
+    <div class="ph-index">04</div>
+    <div class="ph-zoom">⤢</div>
+    <div class="ph-caption">
+      <div class="ph-cap-label">Moment 04</div>
+      <div class="ph-cap-text">With my brother, mother, and grandmother after graduation</div>
+    </div>
+  </div>
+
+  <div class="ph-item" onclick="openLb(4)">
+    <img src="Moment Pictures/Anaconda.jpg" alt="Moment 05" onerror="this.style.display='none'">
+    <div class="ph-ph">photo 5</div>
+    <div class="ph-index">05</div>
+    <div class="ph-zoom">⤢</div>
+    <div class="ph-caption">
+      <div class="ph-cap-label">Moment 05</div>
+      <div class="ph-cap-text">Me with my family at the Zoo</div>
+    </div>
+  </div>
+
+</div>
+</section>
+
+<div class="stripe"></div>
+
+<!--Music Section >w<-->
+<section id="music">
+  <div class="music-bg-clip">
+    <video id="musicBgVid" autoplay muted loop playsinline></video>
+  </div>
+  <div class="music-scrim"></div>
+  <div class="music-stage">
+    <div class="music-left">
+      <div class="music-eyebrow">My Favorite Songs — Music Player</div>
+      <div class="vinyl-stage" id="vinylStage" onclick="togglePlay()">
+        <div class="vinyl-disc"><img id="vinylImg" src="Violet_Cover_page.webp" alt="Album Art"><div class="vinyl-grooves"></div></div>
+        <div class="vinyl-center"></div>
+        <div class="vinyl-shadow"></div>
+        <div class="vinyl-ring"></div>
+        <div class="vinyl-hint" id="vinylHint">▶ PLAY</div>
+      </div>
+      <div class="mti">
+        <div class="mti-title" id="mtiTitle">Violet</div>
+        <div class="mti-artist" id="mtiArtist">Ninomae Ina'nis</div>
+        <div class="mti-desc" id="mtiDesc">I love Violet because it has a calm yet powerful vibe that energizes me. The melody perfectly matches my mood when I'm focused or relaxed.</div>
+      </div>
+      <div class="seek-wrap">
+        <div class="seek-bg" id="seekBg"><div class="seek-fill" id="seekFill"></div></div>
+        <div class="seek-times"><span id="tNow">0:00</span><span id="tDur">0:00</span></div>
+      </div>
+      <div class="ctrl-wrap">
+        <button class="ctrl-btn" id="prevBtn">⏮</button>
+        <button class="play-btn" id="playBtn">▶</button>
+        <button class="ctrl-btn" id="nextBtn">⏭</button>
+        <button class="ctrl-btn" id="muteBtn">🔊</button>
+      </div>
+      <div class="vol-wrap">
+        <span>🔉</span>
+        <input type="range" id="volSlider" min="0" max="1" step="0.01" value="0.55">
+        <span>🔊</span>
+      </div>
+      <div class="eq" id="eq"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+      <button class="watch-btn" id="watchBtn" onclick="openVm()">🎬 Watch Video</button>
+<button class="watch-btn mania-play-btn" id="maniaBtn" onclick="openMania()">🎮 Play osu!mania</button>
+    </div>
+    <div class="music-right">
+      <div class="mr-head"><div class="mr-label">Track List</div><div class="mr-title">My Picks</div></div>
+      <div class="song-list" id="songList"></div>
+      <div class="mr-foot">
+        <button style="width:100%;text-align:center;font-family:'Anton',sans-serif;font-size:.73rem;letter-spacing:.1em;text-transform:uppercase;padding:.55rem 1.3rem;border:1px solid var(--ghost);color:var(--muted);background:none;transition:all .2s;cursor:pointer;"
+          onmouseenter="this.style.borderColor='var(--bloom)';this.style.color='var(--cream)'"
+          onmouseleave="this.style.borderColor='var(--ghost)';this.style.color='var(--muted)'"
+          onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">
+          Contact Me ↓
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="stripe"></div>
+
+<!--Contact Section-->
+<section id="contact">
+  <div class="eyebrow reveal">Get In Touch</div>
+  <div class="display-title reveal" style="transition-delay:.08s">Contact <mark>Me</mark></div>
+  <div class="contact-grid reveal" style="transition-delay:.16s">
+    <div>
+      <p class="ci-intro">Have something to say, a collab idea, or just want to talk about music and games? I'm always open to a good conversation.</p>
+      <div class="ci-card"><div class="ci-icon">📍</div><div><div class="ci-label">Location</div><div class="ci-value">Philippines</div><div class="ci-sub">Hagonoy, Bulacan</div></div></div>
+      <div class="ci-card"><div class="ci-icon">✉️</div><div><div class="ci-label">Email</div><div class="ci-value"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="c6a2a3be86a3bea7abb6aaa3e8a5a9ab">dexrodueldeguzman@gmail.com</a></div><div class="ci-sub">Best way to reach me</div></div></div>
+      <div class="ci-card"><div class="ci-icon">🕐</div><div><div class="ci-label">Response Time</div><div class="ci-value">Within 24 Hours</div><div class="ci-sub">Usually much faster</div></div></div>
+      <div class="ci-card"><div class="ci-icon">🎓</div><div><div class="ci-label">Status</div><div class="ci-value">Student</div><div class="ci-sub">Open to collaborations</div></div></div>
+    </div>
+    <div>
+      <div class="cf-title">Send a <mark>Message</mark></div>
+      <p class="cf-sub">Fill in the form and I'll get back to you as soon as I can.</p>
+      <div id="contactForm">
+        <div class="form-2">
+          <div class="fg"><label>Your Name</label><input type="text" id="fname" placeholder="Your name here"></div>
+          <div class="fg"><label>Your Email</label><input type="email" id="femail" placeholder="you@email.com"></div>
+          <div class="fg full"><label>Topic</label>
+            <select id="ftopic">
+              <option value="">— Choose a topic —</option>
+              <option>Just saying hi!</option>
+              <option>Collab / Project idea</option>
+              <option>Feedback on the blog</option>
+              <option>Music recommendation</option>
+              <option>Gaming — let's play!</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="fg full"><label>Message</label><textarea id="fmsg" placeholder="Write your message here…"></textarea></div>
+        </div>
+        <button class="send-btn" onclick="sendMsg()">Send Message →</button>
+      </div>
+      <div class="form-ok" id="formOk">
+        <span class="ok-icon">✅</span>
+        <h3>Message Sent!</h3>
+        <p>Thanks for reaching out. I'll reply within 24 hours.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="foot-brand">My Blog<em></em></div>
+  <p>© 2026 Dex Roduel De Guzman — All Rights Reserved</p>
+</footer>
+
+<!--MiniPlayer OwO-->
+<div id="miniPlayer" style="position:fixed;bottom:1.6rem;right:1.8rem;z-index:4000;display:none;align-items:center;gap:.85rem;background:rgba(13,11,26,.92);backdrop-filter:blur(18px);border:1px solid var(--rim);padding:.7rem 1rem .7rem .7rem;box-shadow:0 8px 40px rgba(0,0,0,.6),0 0 0 1px rgba(109,40,217,.15);min-width:260px;max-width:320px;transform:translateY(120%);opacity:0;transition:transform .4s cubic-bezier(.4,0,.2,1),opacity .4s ease;">
+  <div id="mpArtWrap" style="position:relative;flex-shrink:0;width:44px;height:44px;">
+    <img id="mpCover" src="" alt="" style="width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid var(--ghost);display:block;transition:border-color .3s;">
+    <div style="position:absolute;inset:0;border-radius:50%;pointer-events:none;background:repeating-radial-gradient(circle,transparent,transparent 6px,rgba(0,0,0,.12) 6.5px,transparent 7px);"></div>
+    <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:8px;height:8px;border-radius:50%;background:var(--ink);border:1px solid var(--ghost);z-index:2;"></div>
+  </div>
+  <div style="flex:1;min-width:0;overflow:hidden;">
+    <div id="mpTitle" style="font-family:'Anton',sans-serif;font-size:.82rem;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--cream);line-height:1.2;"></div>
+    <div id="mpArtist" style="font-size:.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:.1rem;"></div>
+    <div style="display:flex;align-items:center;gap:.35rem;margin-top:.35rem;">
+      <span id="mpNow" style="font-family:'Anton',sans-serif;font-size:.65rem;color:var(--gold);letter-spacing:.05em;">0:00</span>
+      <div style="flex:1;height:2px;background:var(--ghost);border-radius:1px;overflow:hidden;"><div id="mpBar" style="height:100%;width:0%;background:linear-gradient(90deg,var(--violet),var(--gold));border-radius:1px;transition:width .35s linear;"></div></div>
+      <span id="mpDur" style="font-family:'Anton',sans-serif;font-size:.65rem;color:var(--muted);letter-spacing:.05em;">0:00</span>
+    </div>
+  </div>
+  <div style="display:flex;align-items:center;gap:.3rem;flex-shrink:0;">
+    <button onclick="loadSong((songIdx-1+songs.length)%songs.length,isPlaying)" style="background:none;border:none;color:var(--muted);font-size:.85rem;cursor:pointer;padding:.2rem;" onmouseenter="this.style.color='var(--cream)'" onmouseleave="this.style.color='var(--muted)'">⏮</button>
+    <button id="mpPlayBtn" onclick="togglePlay()" style="width:30px;height:30px;border-radius:50%;background:var(--violet);border:none;color:var(--cream);font-size:.8rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .2s;" onmouseenter="this.style.background='var(--gold)';this.style.color='var(--ink)'" onmouseleave="this.style.background='var(--violet)';this.style.color='var(--cream)'">▶</button>
+    <button onclick="loadSong((songIdx+1)%songs.length,isPlaying)" style="background:none;border:none;color:var(--muted);font-size:.85rem;cursor:pointer;padding:.2rem;" onmouseenter="this.style.color='var(--cream)'" onmouseleave="this.style.color='var(--muted)'">⏭</button>
+    <button onclick="document.getElementById('music').scrollIntoView({behavior:'smooth'})" title="Back to player" style="background:none;border:none;color:var(--ghost);font-size:.75rem;cursor:pointer;padding:.2rem;margin-left:.1rem;" onmouseenter="this.style.color='var(--bloom)'" onmouseleave="this.style.color='var(--ghost)'">↑</button>
+  </div>
+  <button onclick="mpHide();hasEverPlayed=false;" title="Close" style="position:absolute;top:.35rem;right:.45rem;background:none;border:none;color:var(--ghost);font-size:.6rem;cursor:pointer;line-height:1;padding:.1rem .2rem;font-family:'Anton',sans-serif;letter-spacing:.08em;" onmouseenter="this.style.color='var(--gold)'" onmouseleave="this.style.color='var(--ghost)'">✕</button>
+</div>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js">
+
+</script>
+<script src="script.js">
+
+</script>
+</body>
+</html>
